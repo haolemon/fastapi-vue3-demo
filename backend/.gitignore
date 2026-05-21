@@ -19,3 +19,6 @@ test_db_connection.py
 # OS
 .DS_Store
 Thumbs.db
+
+*.egg-info/
+*.egg-info*

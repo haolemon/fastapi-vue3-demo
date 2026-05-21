@@ -1,24 +1,39 @@
-from  fastapi import FastAPI
+from fastapi import FastAPI
+from fastapi.openapi.docs import get_swagger_ui_html, get_redoc_html
+from app.api.api_v1.api import api_router
 
 
 app = FastAPI(
-    title="FastAPI 入门示例",  # 接口文档标题
-    description="这是一个 FastAPI 快速入门项目",  # 文档描述
-    version="1.0.0"  # 版本号
+    title="FastAPI 入门示例",
+    description="这是一个 FastAPI 快速入门项目",
+    version="1.0.0",
+    docs_url=None,
+    redoc_url=None,
 )
 
-# 定义 GET 接口（路径：/，标签：首页）
+
+@app.get("/docs", include_in_schema=False)
+async def custom_swagger_ui_html():
+    return get_swagger_ui_html(
+        openapi_url=app.openapi_url,
+        title=app.title + " - Swagger UI",
+        swagger_js_url="https://cdn.bootcdn.net/ajax/libs/swagger-ui/5.17.14/swagger-ui-bundle.min.js",
+        swagger_css_url="https://cdn.bootcdn.net/ajax/libs/swagger-ui/5.17.14/swagger-ui.min.css",
+    )
+
+
+@app.get("/redoc", include_in_schema=False)
+async def custom_redoc_html():
+    return get_redoc_html(
+        openapi_url=app.openapi_url,
+        title=app.title + " - ReDoc",
+        redoc_js_url="https://cdn.bootcdn.net/ajax/libs/redoc/2.0.0/redoc.standalone.min.js",
+    )
+
+
 @app.get("/", tags=["首页"])
 def read_root():
-    """首页接口，返回欢迎信息"""
     return {"status": "ok", "message": "Hello FastAPI!"}
 
-# 定义带路径参数的 GET 接口（路径：/items/{item_id}）
-@app.get("/items/{item_id}", tags=["商品"])
-def read_item(item_id: int, q: str = None):
-    """
-    获取商品信息
-    - item_id: 商品ID（必须为整数）
-    - q: 可选查询参数（字符串类型）
-    """
-    return {"item_id": item_id, "q": q}
+
+app.include_router(api_router, prefix="/api/v1")
