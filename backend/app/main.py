@@ -1,6 +1,9 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.docs import get_swagger_ui_html, get_redoc_html
 from app.api.api_v1.api import api_router
+from app.core.config import settings
+from app.core.exception_handlers import http_exception_handler, global_exception_handler
 
 
 app = FastAPI(
@@ -10,6 +13,23 @@ app = FastAPI(
     docs_url=None,
     redoc_url=None,
 )
+
+origins = [
+    origin.strip()
+    for origin in settings.BACKEND_CORS_ORIGINS.split(",")
+    if origin.strip()
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.add_exception_handler(HTTPException, http_exception_handler)
+app.add_exception_handler(Exception, global_exception_handler)
 
 
 @app.get("/docs", include_in_schema=False)
